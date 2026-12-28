@@ -2,10 +2,12 @@
 <html lang="hi">
 <head>
     <meta charset="UTF-8">
-    <link rel="manifest" href="manifest.json">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#1e293b">
+    <link rel="manifest" href="./manifest.json">
     <title>Syed 365 Challenge</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <style>
         :root {
             --primary: #1e293b;
@@ -14,90 +16,166 @@
             --danger: #ef4444;
             --bg-light: #f8fafc;
             --text-main: #334155;
-            --sidebar-width: 260px;
         }
-
-        html, body {
+        * { box-sizing: border-box; }
+        body {
             margin: 0;
             padding: 0;
-            height: 100%;
-            overflow: hidden;
+            min-height: 100vh;
             font-family: 'Segoe UI', sans-serif;
             background: var(--bg-light);
             color: var(--text-main);
         }
-        .wrapper { display: flex; height: 100vh; width: 100vw; }
 
-        .sidebar {
-            width: var(--sidebar-width);
-            background: var(--primary);
-            color: white;
+        /* Top Bar & Profile Dot */
+        .topbar {
             display: flex;
-            flex-direction: column;
-            transition: 0.3s;
-            z-index: 1000;
-            flex-shrink: 0;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 18px;
+            background: #ffffff;
+            border-bottom: 1px solid #e2e8f0;
+            position: sticky;
+            top: 0;
+            z-index: 900;
         }
-        .main-content {
-            flex: 1;
-            padding: 20px;
-            overflow-y: auto;
-            -webkit-overflow-scrolling: touch;
-        }
-
-        .nav-item {
-            padding: 15px 25px;
+        .brand { font-size: 18px; font-weight: 800; color: var(--primary); }
+        .profile-wrap { position: relative; }
+        .profile-dot-btn {
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
             cursor: pointer;
+            font-size: 14px;
             display: flex;
             align-items: center;
-            gap: 15px;
-            transition: 0.2s;
-            border-left: 4px solid transparent;
+            justify-content: center;
         }
-        .nav-item:hover { background: rgba(255,255,255,0.1); border-left-color: var(--accent); }
-        .nav-active { background: rgba(255,255,255,0.15); border-left-color: var(--accent); font-weight: bold; }
+        .profile-menu {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: 44px;
+            width: 225px;
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.12);
+            padding: 8px;
+            z-index: 1200;
+        }
+        .profile-menu.open { display: block; }
+        .profile-info {
+            padding: 8px 10px;
+            font-size: 12px;
+            color: #64748b;
+            border-bottom: 1px solid #f1f5f9;
+            margin-bottom: 4px;
+            word-break: break-all;
+        }
+        .menu-item {
+            width: 100%;
+            background: none;
+            border: none;
+            text-align: left;
+            padding: 10px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .menu-item:hover { background: #f1f5f9; }
+        .menu-item.danger { color: var(--danger); }
 
+        .container { max-width: 1000px; margin: 0 auto; padding: 20px; }
+
+        /* Stats */
         .stats-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-            gap: 15px;
-            margin-bottom: 20px;
+            grid-template-columns: repeat(2, minmax(140px, 1fr));
+            gap: 14px;
+            margin-bottom: 22px;
         }
         .stat-card {
-            background: white;
-            padding: 18px;
-            border-radius: 12px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
-        }
-
-        input {
-            width: 100%;
-            padding: 12px;
-            margin: 8px 0;
+            background: #fff;
+            padding: 20px;
+            border-radius: 14px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
             border: 1px solid #e2e8f0;
-            border-radius: 8px;
-            font-size: 16px;
-            box-sizing: border-box;
         }
 
+        /* Single 365 Button Box */
+        .home-box {
+            text-align: center;
+            padding: 48px 20px;
+            background: #fff;
+            border-radius: 18px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            border: 1px solid #e2e8f0;
+        }
+        .challenge-start-btn {
+            background: var(--success);
+            color: #fff;
+            border: none;
+            padding: 24px 64px;
+            font-size: 36px;
+            font-weight: 800;
+            border-radius: 16px;
+            cursor: pointer;
+            box-shadow: 0 8px 18px rgba(34,197,94,0.3);
+        }
+
+        /* 365 Grid */
+        .challenge-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
+            gap: 8px;
+            background: #fff;
+            padding: 16px;
+            border-radius: 14px;
+            border: 1px solid #e2e8f0;
+        }
+        .challenge-day-btn {
+            padding: 12px 4px;
+            background: var(--success);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .challenge-day-btn.paid {
+            background: #cbd5e1;
+            color: #64748b;
+            text-decoration: line-through;
+            cursor: not-allowed;
+        }
+
+        /* Buttons & Modals */
         .btn {
-            padding: 10px 15px;
+            padding: 12px 16px;
             border: none;
             border-radius: 8px;
             cursor: pointer;
             font-weight: 600;
             display: inline-block;
             text-align: center;
-            font-size: 14px;
+            font-size: 15px;
             text-decoration: none;
-            transition: 0.2s;
+            width: 100%;
         }
-        .btn:active { transform: scale(0.95); }
-        .btn-block { width: 100%; display: block; margin-top: 10px; box-sizing: border-box; }
+        .btn-auto { width: auto; }
         .btn-accent { background: var(--accent); color: #000; }
-        .btn-success { background: var(--success); color: white; }
-        .btn-danger { background: var(--danger); color: white; }
-        .btn-info { background: #3b82f6; color: white; }
+        .btn-success { background: var(--success); color: #fff; }
+        .btn-danger { background: var(--danger); color: #fff; }
+        .btn-info { background: #3b82f6; color: #fff; }
 
         .page-section { display: none; }
         .show { display: block; }
@@ -106,24 +184,25 @@
             display: none;
             position: fixed;
             z-index: 3000;
-            left: 0;
-            top: 0;
-            width: 100%;
-            height: 100%;
+            inset: 0;
             background: rgba(0,0,0,0.6);
             align-items: center;
             justify-content: center;
         }
         .modal-content {
-            background: white;
-            padding: 25px;
+            background: #fff;
+            padding: 24px;
             border-radius: 20px;
             width: 90%;
-            max-width: 340px;
+            max-width: 350px;
             text-align: center;
             box-shadow: 0 10px 25px rgba(0,0,0,0.2);
         }
+        .challenge-modal-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+        #qrBox { display: none; margin: 14px auto; padding: 12px; background: #f8fafc; border-radius: 12px; border: 1px solid #e2e8f0; }
+        #qrBox canvas, #qrBox img { margin: 0 auto; display: block; }
 
+        /* Auth */
         #authWrapper {
             display: flex;
             align-items: center;
@@ -145,93 +224,87 @@
             max-width: 350px;
             text-align: center;
         }
-        .auth-status {
-            margin-top: 10px;
-            font-size: 13px;
-            min-height: 18px;
-            font-weight: 600;
-        }
-
-        /* 365 Challenge Styles */
-        .challenge-home {
-            text-align: center;
-            padding: 45px 20px;
-            background: white;
-            border-radius: 15px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
-        }
-        .challenge-start-btn {
-            background: var(--success);
-            color: white;
-            border: none;
-            padding: 22px 52px;
-            font-size: 30px;
-            font-weight: 800;
-            border-radius: 14px;
-            cursor: pointer;
-            box-shadow: 0 6px 16px rgba(34,197,94,0.3);
-        }
-        .challenge-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(58px, 1fr));
-            gap: 8px;
-            background: white;
-            padding: 16px;
-            border-radius: 12px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
-        }
-        .challenge-day-btn {
-            padding: 12px 4px;
-            background: var(--success);
-            color: white;
-            border: none;
+        input {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            border: 1px solid #e2e8f0;
             border-radius: 8px;
-            font-weight: 700;
-            cursor: pointer;
+            font-size: 16px;
         }
-        .challenge-day-btn.paid {
-            background: #cbd5e1;
-            color: #64748b;
-            text-decoration: line-through;
-            cursor: not-allowed;
-        }
-        .challenge-modal-actions {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            margin-top: 18px;
-        }
+        .auth-status { margin-top: 10px; font-size: 13px; min-height: 18px; font-weight: 600; }
 
-        @media (max-width: 768px) {
-            .sidebar { width: 70px; }
-            .sidebar h3, .nav-item span { display: none; }
-            .nav-item { justify-content: center; padding: 20px 0; }
-            .main-content { padding: 15px; }
+        /* PWA Install Button */
+        #pwaInstallBtn {
+            display: none;
+            position: fixed;
+            bottom: 18px;
+            right: 18px;
+            z-index: 2500;
+            background: #1e293b;
+            color: #fbbf24;
+            border: 2px solid #fbbf24;
+            padding: 12px 18px;
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
         }
     </style>
 </head>
 <body>
 
-    <!-- 365 Challenge Payment Modal -->
+    <!-- Payment & QR Modal -->
     <div id="challengePayModal" class="modal">
         <div class="modal-content">
             <h3 id="challengeModalTitle" style="margin-top:0;">Day 1</h3>
-            <div id="challengeModalAmount" style="font-size: 36px; font-weight: 800; color: var(--success); margin: 12px 0;">₹1</div>
+            <div id="challengeModalAmount" style="font-size: 36px; font-weight: 800; color: var(--success); margin: 10px 0;">₹1</div>
+            <div id="qrBox">
+                <div id="qrCodeRender"></div>
+                <small id="qrUpiLabel" style="display:block; margin-top:8px; color:#64748b;">UPI: 8637831146@ybl</small>
+                <button type="button" class="btn btn-success" style="margin-top:10px;" onclick="lockSelectedDay()">Paid via QR (Lock)</button>
+            </div>
             <div class="challenge-modal-actions">
-                <a id="challengePayLink" href="#" class="btn btn-success" style="padding: 13px; font-size: 16px;">Pay</a>
-                <button type="button" class="btn btn-danger" style="padding: 13px; font-size: 16px;" onclick="closeChallengeModal()">Cancel</button>
+                <a id="challengePayLink" href="#" class="btn btn-success">Pay</a>
+                <button type="button" class="btn btn-info" onclick="toggleDayQR()">QR Code</button>
+                <button type="button" class="btn btn-danger" onclick="closeChallengeModal()">Cancel</button>
             </div>
         </div>
     </div>
 
-    <!-- Login/Auth -->
+    <!-- Change UPI Modal -->
+    <div id="upiModal" class="modal">
+        <div class="modal-content">
+            <h3 style="margin-top:0;">UPI ID बदलें</h3>
+            <input id="upiInput" type="text" placeholder="example@ybl">
+            <div class="challenge-modal-actions">
+                <button type="button" class="btn btn-success" onclick="saveUpiId()">Save UPI ID</button>
+                <button type="button" class="btn btn-danger" onclick="closeUpiModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lock / Reset Modal -->
+    <div id="lockModal" class="modal">
+        <div class="modal-content">
+            <h3 style="margin-top:0;">🔒 Lock / Reset</h3>
+            <p style="font-size:14px; color:#64748b;">क्या आप सारे लॉक किए गए दिन रीसेट (Unlock) करना चाहते हैं?</p>
+            <div class="challenge-modal-actions">
+                <button type="button" class="btn btn-danger" onclick="resetAllLocks()">Reset All Days</button>
+                <button type="button" class="btn btn-info" onclick="closeLockModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login / Register -->
     <div id="authWrapper">
         <div class="auth-card">
             <h2 id="authTitle">🔐 Syed Login</h2>
             <div id="regFields" style="display:none"><input id="regName" placeholder="👤 Full Name"></div>
             <input id="mobile" placeholder="📱 Mobile Number" type="tel">
             <input id="password" type="password" placeholder="🔑 Password">
-            <button class="btn btn-accent btn-block" onclick="handleAuth()" id="authBtn">Login</button>
+            <button type="button" class="btn btn-accent" onclick="handleAuth()" id="authBtn">Login</button>
             <div id="authStatus" class="auth-status"></div>
             <p style="font-size:13px; color: #666; cursor:pointer; margin-top:15px;" onclick="toggleAuth()">
                 <span id="toggleText">New User? Register here</span>
@@ -239,64 +312,67 @@
         </div>
     </div>
 
-    <!-- Main App System -->
+    <!-- Main App -->
     <div id="appSystem" style="display:none;">
-        <div class="wrapper">
-            <div class="sidebar">
-                <div style="padding: 15px; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.1);">
-                    <h3 style="margin:0; font-size: 16px;">Syed Admin</h3>
+        <div class="topbar">
+            <div class="brand">365 Challenge</div>
+            <div class="profile-wrap">
+                <button type="button" class="profile-dot-btn" onclick="toggleProfileMenu(event)" title="Profile">
+                    <i class="fas fa-ellipsis-v"></i>
+                </button>
+                <div id="profileMenu" class="profile-menu">
+                    <div id="profileMeta" class="profile-info">User</div>
+                    <button type="button" class="menu-item" onclick="openUpiModal()">
+                        <i class="fas fa-pen"></i> UPI ID बदलें
+                    </button>
+                    <button type="button" class="menu-item" onclick="openLockModal()">
+                        <i class="fas fa-lock"></i> Lock / Reset
+                    </button>
+                    <button type="button" class="menu-item danger" onclick="logOut()">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </button>
                 </div>
-                <div class="nav-item nav-active" onclick="showSec('homeSec', this)">
-                    <i class="fas fa-home"></i> <span>Dashboard</span>
+            </div>
+        </div>
+
+        <div class="container">
+            <!-- Dashboard -->
+            <div id="homeSec" class="page-section show">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <small>Total Saved</small>
+                        <h2 id="dashTotalSaved" style="margin:6px 0 0; color:var(--success);">₹0</h2>
+                    </div>
+                    <div class="stat-card">
+                        <small>Days Completed</small>
+                        <h2 id="dashDaysDone" style="margin:6px 0 0; color:var(--primary);">0 / 365</h2>
+                    </div>
                 </div>
-                <div class="nav-item" onclick="showSec('challengeSec', this)">
-                    <i class="fas fa-piggy-bank"></i> <span>365 Challenge</span>
-                </div>
-                <div class="nav-item" style="margin-top:auto; color:var(--danger);" onclick="logOut()">
-                    <i class="fas fa-sign-out-alt"></i> <span>Logout</span>
+                <div class="home-box">
+                    <button type="button" class="challenge-start-btn" onclick="openChallengeGrid()">365</button>
                 </div>
             </div>
 
-            <div class="main-content">
-                <!-- Home Section -->
-                <div id="homeSec" class="page-section show">
-                    <h1>Dashboard 📊</h1>
-                    <p id="welcomeUser" style="color:#64748b; margin-top:-8px;"></p>
-                    <div class="stats-grid">
-                        <div class="stat-card">
-                            <small>Total Saved</small>
-                            <h2 id="dashTotalSaved" style="margin:6px 0 0; color:var(--success);">₹0</h2>
-                        </div>
-                        <div class="stat-card">
-                            <small>Days Completed</small>
-                            <h2 id="dashDaysDone" style="margin:6px 0 0; color:var(--primary);">0 / 365</h2>
-                        </div>
-                    </div>
-                    <button type="button" class="btn btn-success" onclick="openChallengeFromDash()">Open 365 Challenge</button>
+            <!-- 365 Grid Section -->
+            <div id="challengeSec" class="page-section">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:10px;">
+                    <button type="button" class="btn btn-info btn-auto" onclick="backToDashboard()">← Back</button>
+                    <div id="challengeStatsText" style="font-weight:700; color:var(--success);">Saved: ₹0 | Completed: 0 / 365</div>
                 </div>
-
-                <!-- 365 Challenge Section -->
-                <div id="challengeSec" class="page-section">
-                    <h1>365-Day Savings Challenge 🎯</h1>
-                    <div id="challengeHomeView" class="challenge-home">
-                        <h2>अपना 365-Day चैलेंज शुरू करें</h2>
-                        <button type="button" class="challenge-start-btn" onclick="openChallengeGrid()">365</button>
-                    </div>
-                    <div id="challengeGridView" style="display:none;">
-                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:10px;">
-                            <button type="button" class="btn btn-info" onclick="backToChallengeHome()">← Back to 365</button>
-                            <div id="challengeStatsText" style="font-weight:700; color:var(--success);">Saved: ₹0 | Completed: 0 / 365</div>
-                        </div>
-                        <div id="challengeGridContainer" class="challenge-grid"></div>
-                    </div>
-                </div>
+                <div id="challengeGridContainer" class="challenge-grid"></div>
             </div>
         </div>
     </div>
 
+    <!-- Floating PWA Install Button -->
+    <button id="pwaInstallBtn" type="button">
+        <i class="fas fa-download"></i> Install App
+    </button>
+
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
         import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyDQR0l06c3ofGs0yFUEYowN_2I35Em9fWI",
@@ -306,10 +382,13 @@
         };
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
+        const db = getFirestore(app);
 
-        const CHALLENGE_UPI_ID = "8637831146@ybl";
+        const DEFAULT_UPI_ID = "8637831146@ybl";
         const CHALLENGE_NAME = "365 Day Challenge";
         let currentUserId = null;
+        let isFirebaseUser = false;
+        let currentUpiId = DEFAULT_UPI_ID;
         let challengePaidDays = [];
         let challengeSelectedDay = null;
 
@@ -318,43 +397,87 @@
             el.style.color = isError ? "#ef4444" : "#16a34a";
             el.textContent = msg || "";
         }
-
         function getLocalUsers() {
+            try { return JSON.parse(localStorage.getItem("syedLocalUsers365")) || {}; } catch (e) { return {}; }
+        }
+        function saveLocalUsers(users) {
+            try { localStorage.setItem("syedLocalUsers365", JSON.stringify(users)); } catch (e) {}
+        }
+        function getUpiKey() { return "upiId365_" + (currentUserId || "guest"); }
+        function getChallengeKey() { return "paidDays365_" + (currentUserId || "guest"); }
+
+        function saveLocalState() {
             try {
-                return JSON.parse(localStorage.getItem("syedLocalUsers365")) || {};
+                localStorage.setItem(getUpiKey(), currentUpiId);
+                localStorage.setItem(getChallengeKey(), JSON.stringify(challengePaidDays));
+            } catch (e) {}
+        }
+
+        async function syncToFirestore() {
+            saveLocalState();
+            if (!isFirebaseUser || !currentUserId) return;
+            try {
+                await setDoc(
+                    doc(db, "users", currentUserId, "challenge", "state"),
+                    {
+                        paidDays: challengePaidDays,
+                        upiId: currentUpiId,
+                        updatedAt: Date.now()
+                    },
+                    { merge: true }
+                );
             } catch (e) {
-                return {};
+                console.warn("Firestore sync failed:", e);
             }
         }
 
-        function saveLocalUsers(users) {
+        async function loadUserData() {
+            let localPaid = [];
+            let localUpi = DEFAULT_UPI_ID;
             try {
-                localStorage.setItem("syedLocalUsers365", JSON.stringify(users));
+                localUpi = localStorage.getItem(getUpiKey()) || DEFAULT_UPI_ID;
+                localPaid = JSON.parse(localStorage.getItem(getChallengeKey())) || [];
             } catch (e) {}
+
+            currentUpiId = localUpi;
+            challengePaidDays = Array.isArray(localPaid) ? localPaid : [];
+
+            if (isFirebaseUser && currentUserId) {
+                try {
+                    const snap = await getDoc(doc(db, "users", currentUserId, "challenge", "state"));
+                    if (snap.exists()) {
+                        const data = snap.data();
+                        const cloudPaid = Array.isArray(data.paidDays) ? data.paidDays : [];
+                        // Merge so nothing is lost if local had newer locks
+                        challengePaidDays = Array.from(new Set([...cloudPaid, ...challengePaidDays])).sort((a, b) => a - b);
+                        currentUpiId = data.upiId || currentUpiId;
+                        saveLocalState();
+                        if (challengePaidDays.length > cloudPaid.length) {
+                            await syncToFirestore();
+                        }
+                    } else if (challengePaidDays.length > 0) {
+                        await syncToFirestore();
+                    }
+                } catch (e) {
+                    console.warn("Firestore load failed:", e);
+                }
+            }
+
+            document.getElementById("qrUpiLabel").textContent = "UPI: " + currentUpiId;
+            updateDashboardStats();
         }
 
-        function enterApp(userId, label) {
+        async function enterApp(userId, label, fromFirebase = false) {
             currentUserId = userId;
-            try {
-                sessionStorage.setItem("syedActiveUser365", JSON.stringify({ uid: userId, label }));
-            } catch (e) {}
+            isFirebaseUser = fromFirebase;
+            try { sessionStorage.setItem("syedActiveUser365", JSON.stringify({ uid: userId, label, fromFirebase })); } catch (e) {}
             document.getElementById("authWrapper").style.display = "none";
             document.getElementById("appSystem").style.display = "block";
-            document.getElementById("welcomeUser").textContent = "Logged in: " + label;
-            loadChallengePaidDays();
-        }
-
-        function getChallengeKey() {
-            return "paidDays365_" + (currentUserId || "guest");
-        }
-
-        function loadChallengePaidDays() {
-            try {
-                challengePaidDays = JSON.parse(localStorage.getItem(getChallengeKey())) || [];
-            } catch (e) {
-                challengePaidDays = [];
+            document.getElementById("profileMeta").textContent = "User: " + label;
+            await loadUserData();
+            if (document.getElementById("challengeSec").classList.contains("show")) {
+                renderChallengeGrid();
             }
-            updateDashboardStats();
         }
 
         function updateDashboardStats() {
@@ -363,23 +486,68 @@
             document.getElementById("dashDaysDone").textContent = challengePaidDays.length + " / 365";
         }
 
-        window.openChallengeFromDash = () => {
-            const navItems = document.querySelectorAll(".nav-item");
-            showSec("challengeSec", navItems[1]);
-            openChallengeGrid();
+        window.toggleProfileMenu = (e) => {
+            e.stopPropagation();
+            document.getElementById("profileMenu").classList.toggle("open");
+        };
+        document.addEventListener("click", () => {
+            document.getElementById("profileMenu")?.classList.remove("open");
+        });
+
+        window.openUpiModal = () => {
+            document.getElementById("profileMenu").classList.remove("open");
+            document.getElementById("upiInput").value = currentUpiId;
+            document.getElementById("upiModal").style.display = "flex";
+        };
+        window.closeUpiModal = () => {
+            document.getElementById("upiModal").style.display = "none";
+        };
+        window.saveUpiId = async () => {
+            const val = document.getElementById("upiInput").value.trim();
+            if (!val) return;
+            currentUpiId = val;
+            await syncToFirestore();
+            document.getElementById("qrUpiLabel").textContent = "UPI: " + currentUpiId;
+            if (challengeSelectedDay !== null) {
+                document.getElementById("challengePayLink").href = buildUpiUrl(challengeSelectedDay);
+            }
+            closeUpiModal();
         };
 
-        window.openChallengeGrid = () => {
-            loadChallengePaidDays();
-            document.getElementById("challengeHomeView").style.display = "none";
-            document.getElementById("challengeGridView").style.display = "block";
+        window.openLockModal = () => {
+            document.getElementById("profileMenu").classList.remove("open");
+            document.getElementById("lockModal").style.display = "flex";
+        };
+        window.closeLockModal = () => {
+            document.getElementById("lockModal").style.display = "none";
+        };
+        window.resetAllLocks = async () => {
+            challengePaidDays = [];
+            await syncToFirestore();
+            closeLockModal();
+            updateDashboardStats();
+            if (document.getElementById("challengeSec").classList.contains("show")) {
+                renderChallengeGrid();
+            }
+        };
+
+        window.openChallengeGrid = async () => {
+            await loadUserData();
+            document.getElementById("homeSec").classList.remove("show");
+            document.getElementById("challengeSec").classList.add("show");
             renderChallengeGrid();
         };
-
-        window.backToChallengeHome = () => {
-            document.getElementById("challengeGridView").style.display = "none";
-            document.getElementById("challengeHomeView").style.display = "block";
+        window.backToDashboard = () => {
+            document.getElementById("challengeSec").classList.remove("show");
+            document.getElementById("homeSec").classList.add("show");
+            updateDashboardStats();
         };
+
+        function buildUpiUrl(day) {
+            return "upi://pay?pa=" + encodeURIComponent(currentUpiId) +
+                   "&pn=" + encodeURIComponent(CHALLENGE_NAME) +
+                   "&am=" + day + "&cu=INR";
+        }
 
         function renderChallengeGrid() {
             const container = document.getElementById("challengeGridContainer");
@@ -401,10 +569,10 @@
                         challengeSelectedDay = i;
                         document.getElementById("challengeModalTitle").textContent = "Day " + i;
                         document.getElementById("challengeModalAmount").textContent = "₹" + i;
-                        document.getElementById("challengePayLink").href =
-                            "upi://pay?pa=" + encodeURIComponent(CHALLENGE_UPI_ID) +
-                            "&pn=" + encodeURIComponent(CHALLENGE_NAME) +
-                            "&am=" + i + "&cu=INR";
+                        document.getElementById("challengePayLink").href = buildUpiUrl(i);
+                        document.getElementById("qrUpiLabel").textContent = "UPI: " + currentUpiId;
+                        document.getElementById("qrBox").style.display = "none";
+                        document.getElementById("qrCodeRender").innerHTML = "";
                         document.getElementById("challengePayModal").style.display = "flex";
                     });
                 }
@@ -415,19 +583,39 @@
             updateDashboardStats();
         }
 
-        document.getElementById("challengePayLink").addEventListener("click", () => {
+        window.toggleDayQR = () => {
+            if (challengeSelectedDay === null) return;
+            const box = document.getElementById("qrBox");
+            const render = document.getElementById("qrCodeRender");
+            if (box.style.display === "block") {
+                box.style.display = "none";
+                return;
+            }
+            render.innerHTML = "";
+            if (typeof QRCode !== "undefined") {
+                new QRCode(render, { text: buildUpiUrl(challengeSelectedDay), width: 170, height: 170 });
+            }
+            box.style.display = "block";
+        };
+
+        window.lockSelectedDay = async () => {
             if (challengeSelectedDay !== null && !challengePaidDays.includes(challengeSelectedDay)) {
                 challengePaidDays.push(challengeSelectedDay);
-                try {
-                    localStorage.setItem(getChallengeKey(), JSON.stringify(challengePaidDays));
-                } catch (e) {}
+                challengePaidDays.sort((a, b) => a - b);
+                await syncToFirestore();
                 closeChallengeModal();
                 renderChallengeGrid();
             }
+        };
+
+        document.getElementById("challengePayLink").addEventListener("click", () => {
+            lockSelectedDay();
         });
 
         window.closeChallengeModal = () => {
             document.getElementById("challengePayModal").style.display = "none";
+            document.getElementById("qrBox").style.display = "none";
+            document.getElementById("qrCodeRender").innerHTML = "";
         };
 
         window.toggleAuth = () => {
@@ -444,7 +632,6 @@
             const m = document.getElementById("mobile").value.trim();
             const p = document.getElementById("password").value;
             const isRegister = document.getElementById("authBtn").innerText.includes("Register");
-
             if (!m || !p) return setAuthStatus("Mobile number aur password daalein.", true);
 
             const email = m + "@app.com";
@@ -457,28 +644,26 @@
                         localUsers[m] = { name: name || m, password: p };
                         saveLocalUsers(localUsers);
                         setAuthStatus("Registration successful!");
-                        enterApp(cred.user.uid, name || m);
+                        await enterApp(cred.user.uid, name || m, true);
                     } catch (fbErr) {
                         localUsers[m] = { name: name || m, password: p };
                         saveLocalUsers(localUsers);
                         setAuthStatus("Registered locally!");
-                        enterApp("local_" + m, name || m);
+                        await enterApp("local_" + m, name || m, false);
                     }
                 } else {
                     try {
                         const cred = await signInWithEmailAndPassword(auth, email, p);
-                        enterApp(cred.user.uid, localUsers[m]?.name || m);
+                        await enterApp(cred.user.uid, localUsers[m]?.name || m, true);
                     } catch (fbErr) {
                         if (localUsers[m] && localUsers[m].password === p) {
-                            enterApp("local_" + m, localUsers[m].name || m);
+                            await enterApp("local_" + m, localUsers[m].name || m, false);
                         } else {
                             setAuthStatus("Invalid mobile number or password.", true);
                         }
                     }
                 }
-            } catch (e) {
-                setAuthStatus(e.message, true);
-            }
+            } catch (e) { setAuthStatus(e.message, true); }
         };
 
         window.logOut = async () => {
@@ -487,30 +672,52 @@
             location.reload();
         };
 
-        onAuthStateChanged(auth, (user) => {
+        onAuthStateChanged(auth, async (user) => {
             if (user) {
                 const localUsers = getLocalUsers();
                 const phone = (user.email || "").split("@")[0];
-                enterApp(user.uid, localUsers[phone]?.name || phone || user.uid);
+                await enterApp(user.uid, localUsers[phone]?.name || phone || user.uid, true);
             }
         });
 
         try {
             const savedSession = JSON.parse(sessionStorage.getItem("syedActiveUser365"));
             if (savedSession && savedSession.uid) {
-                enterApp(savedSession.uid, savedSession.label);
+                await enterApp(savedSession.uid, savedSession.label, !!savedSession.fromFirebase);
             }
         } catch (e) {}
+    </script>
 
-        window.showSec = (id, el) => {
-            document.querySelectorAll(".page-section").forEach(s => s.classList.remove("show"));
-            document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("nav-active"));
-            document.getElementById(id).classList.add("show");
-            if (el) el.classList.add("nav-active");
-            if (id === "challengeSec") backToChallengeHome();
-            if (id === "homeSec") updateDashboardStats();
-        };
+    <!-- PWA Install Prompt & Service Worker -->
+    <script>
+        let deferredPrompt = null;
+        const installBtn = document.getElementById("pwaInstallBtn");
+
+        window.addEventListener("beforeinstallprompt", (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            if (installBtn) installBtn.style.display = "block";
+        });
+
+        if (installBtn) {
+            installBtn.addEventListener("click", async () => {
+                if (!deferredPrompt) return;
+                deferredPrompt.prompt();
+                await deferredPrompt.userChoice;
+                deferredPrompt = null;
+                installBtn.style.display = "none";
+            });
+        }
+
+        window.addEventListener("appinstalled", () => {
+            if (installBtn) installBtn.style.display = "none";
+        });
+
+        if ("serviceWorker" in navigator) {
+            window.addEventListener("load", () => {
+                navigator.serviceWorker.register("./sw.js").catch(() => {});
+            });
+        }
     </script>
 </body>
 </html>
-
