@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <link rel="manifest" href="manifest.json">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Syed 365 Challenge</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #1e293b;
+            --accent: #fbbf24;
+            --success: #22c55e;
+            --danger: #ef4444;
+            --bg-light: #f8fafc;
+            --text-main: #334155;
+            --sidebar-width: 260px;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Segoe UI', sans-serif;
+            background: var(--bg-light);
+            color: var(--text-main);
+        }
+        .wrapper { display: flex; height: 100vh; width: 100vw; }
+
+        .sidebar {
+            width: var(--sidebar-width);
+            background: var(--primary);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            transition: 0.3s;
+            z-index: 1000;
+            flex-shrink: 0;
+        }
+        .main-content {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .nav-item {
+            padding: 15px 25px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transition: 0.2s;
+            border-left: 4px solid transparent;
+        }
+        .nav-item:hover { background: rgba(255,255,255,0.1); border-left-color: var(--accent); }
+        .nav-active { background: rgba(255,255,255,0.15); border-left-color: var(--accent); font-weight: bold; }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .stat-card {
+            background: white;
+            padding: 18px;
+            border-radius: 12px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+
+        .btn {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            display: inline-block;
+            text-align: center;
+            font-size: 14px;
+            text-decoration: none;
+            transition: 0.2s;
+        }
+        .btn:active { transform: scale(0.95); }
+        .btn-block { width: 100%; display: block; margin-top: 10px; box-sizing: border-box; }
+        .btn-accent { background: var(--accent); color: #000; }
+        .btn-success { background: var(--success); color: white; }
+        .btn-danger { background: var(--danger); color: white; }
+        .btn-info { background: #3b82f6; color: white; }
+
+        .page-section { display: none; }
+        .show { display: block; }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 3000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-content {
+            background: white;
+            padding: 25px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 340px;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        #authWrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            width: 100vw;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background: #f4f7f9;
+            z-index: 2000;
+        }
+        .auth-card {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            width: 85%;
+            max-width: 350px;
+            text-align: center;
+        }
+        .auth-status {
+            margin-top: 10px;
+            font-size: 13px;
+            min-height: 18px;
+            font-weight: 600;
+        }
+
+        /* 365 Challenge Styles */
+        .challenge-home {
+            text-align: center;
+            padding: 45px 20px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+        .challenge-start-btn {
+            background: var(--success);
+            color: white;
+            border: none;
+            padding: 22px 52px;
+            font-size: 30px;
+            font-weight: 800;
+            border-radius: 14px;
+            cursor: pointer;
+            box-shadow: 0 6px 16px rgba(34,197,94,0.3);
+        }
+        .challenge-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(58px, 1fr));
+            gap: 8px;
+            background: white;
+            padding: 16px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        .challenge-day-btn {
+            padding: 12px 4px;
+            background: var(--success);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .challenge-day-btn.paid {
+            background: #cbd5e1;
+            color: #64748b;
+            text-decoration: line-through;
+            cursor: not-allowed;
+        }
+        .challenge-modal-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar { width: 70px; }
+            .sidebar h3, .nav-item span { display: none; }
+            .nav-item { justify-content: center; padding: 20px 0; }
+            .main-content { padding: 15px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 365 Challenge Payment Modal -->
+    <div id="challengePayModal" class="modal">
+        <div class="modal-content">
+            <h3 id="challengeModalTitle" style="margin-top:0;">Day 1</h3>
+            <div id="challengeModalAmount" style="font-size: 36px; font-weight: 800; color: var(--success); margin: 12px 0;">₹1</div>
+            <div class="challenge-modal-actions">
+                <a id="challengePayLink" href="#" class="btn btn-success" style="padding: 13px; font-size: 16px;">Pay</a>
+                <button type="button" class="btn btn-danger" style="padding: 13px; font-size: 16px;" onclick="closeChallengeModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login/Auth -->
+    <div id="authWrapper">
+        <div class="auth-card">
+            <h2 id="authTitle">🔐 Syed Login</h2>
+            <div id="regFields" style="display:none"><input id="regName" placeholder="👤 Full Name"></div>
+            <input id="mobile" placeholder="📱 Mobile Number" type="tel">
+            <input id="password" type="password" placeholder="🔑 Password">
+            <button class="btn btn-accent btn-block" onclick="handleAuth()" id="authBtn">Login</button>
+            <div id="authStatus" class="auth-status"></div>
+            <p style="font-size:13px; color: #666; cursor:pointer; margin-top:15px;" onclick="toggleAuth()">
+                <span id="toggleText">New User? Register here</span>
+            </p>
+        </div>
+    </div>
+
+    <!-- Main App System -->
+    <div id="appSystem" style="display:none;">
+        <div class="wrapper">
+            <div class="sidebar">
+                <div style="padding: 15px; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.1);">
+                    <h3 style="margin:0; font-size: 16px;">Syed Admin</h3>
+                </div>
+                <div class="nav-item nav-active" onclick="showSec('homeSec', this)">
+                    <i class="fas fa-home"></i> <span>Dashboard</span>
+                </div>
+                <div class="nav-item" onclick="showSec('challengeSec', this)">
+                    <i class="fas fa-piggy-bank"></i> <span>365 Challenge</span>
+                </div>
+                <div class="nav-item" style="margin-top:auto; color:var(--danger);" onclick="logOut()">
+                    <i class="fas fa-sign-out-alt"></i> <span>Logout</span>
+                </div>
+            </div>
+
+            <div class="main-content">
+                <!-- Home Section -->
+                <div id="homeSec" class="page-section show">
+                    <h1>Dashboard 📊</h1>
+                    <p id="welcomeUser" style="color:#64748b; margin-top:-8px;"></p>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <small>Total Saved</small>
+                            <h2 id="dashTotalSaved" style="margin:6px 0 0; color:var(--success);">₹0</h2>
+                        </div>
+                        <div class="stat-card">
+                            <small>Days Completed</small>
+                            <h2 id="dashDaysDone" style="margin:6px 0 0; color:var(--primary);">0 / 365</h2>
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-success" onclick="openChallengeFromDash()">Open 365 Challenge</button>
+                </div>
+
+                <!-- 365 Challenge Section -->
+                <div id="challengeSec" class="page-section">
+                    <h1>365-Day Savings Challenge 🎯</h1>
+                    <div id="challengeHomeView" class="challenge-home">
+                        <h2>अपना 365-Day चैलेंज शुरू करें</h2>
+                        <button type="button" class="challenge-start-btn" onclick="openChallengeGrid()">365</button>
+                    </div>
+                    <div id="challengeGridView" style="display:none;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:10px;">
+                            <button type="button" class="btn btn-info" onclick="backToChallengeHome()">← Back to 365</button>
+                            <div id="challengeStatsText" style="font-weight:700; color:var(--success);">Saved: ₹0 | Completed: 0 / 365</div>
+                        </div>
+                        <div id="challengeGridContainer" class="challenge-grid"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDQR0l06c3ofGs0yFUEYowN_2I35Em9fWI",
+            authDomain: "syed-kirana-store.firebaseapp.com",
+            projectId: "syed-kirana-store",
+            storageBucket: "syed-kirana-store.appspot.com"
+        };
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+
+        const CHALLENGE_UPI_ID = "8637831146@ybl";
+        const CHALLENGE_NAME = "365 Day Challenge";
+        let currentUserId = null;
+        let challengePaidDays = [];
+        let challengeSelectedDay = null;
+
+        function setAuthStatus(msg, isError = false) {
+            const el = document.getElementById("authStatus");
+            el.style.color = isError ? "#ef4444" : "#16a34a";
+            el.textContent = msg || "";
+        }
+
+        function getLocalUsers() {
+            try {
+                return JSON.parse(localStorage.getItem("syedLocalUsers365")) || {};
+            } catch (e) {
+                return {};
+            }
+        }
+
+        function saveLocalUsers(users) {
+            try {
+                localStorage.setItem("syedLocalUsers365", JSON.stringify(users));
+            } catch (e) {}
+        }
+
+        function enterApp(userId, label) {
+            currentUserId = userId;
+            try {
+                sessionStorage.setItem("syedActiveUser365", JSON.stringify({ uid: userId, label }));
+            } catch (e) {}
+            document.getElementById("authWrapper").style.display = "none";
+            document.getElementById("appSystem").style.display = "block";
+            document.getElementById("welcomeUser").textContent = "Logged in: " + label;
+            loadChallengePaidDays();
+        }
+
+        function getChallengeKey() {
+            return "paidDays365_" + (currentUserId || "guest");
+        }
+
+        function loadChallengePaidDays() {
+            try {
+                challengePaidDays = JSON.parse(localStorage.getItem(getChallengeKey())) || [];
+            } catch (e) {
+                challengePaidDays = [];
+            }
+            updateDashboardStats();
+        }
+
+        function updateDashboardStats() {
+            const total = challengePaidDays.reduce((sum, d) => sum + d, 0);
+            document.getElementById("dashTotalSaved").textContent = "₹" + total.toLocaleString("en-IN");
+            document.getElementById("dashDaysDone").textContent = challengePaidDays.length + " / 365";
+        }
+
+        window.openChallengeFromDash = () => {
+            const navItems = document.querySelectorAll(".nav-item");
+            showSec("challengeSec", navItems[1]);
+            openChallengeGrid();
+        };
+
+        window.openChallengeGrid = () => {
+            loadChallengePaidDays();
+            document.getElementById("challengeHomeView").style.display = "none";
+            document.getElementById("challengeGridView").style.display = "block";
+            renderChallengeGrid();
+        };
+
+        window.backToChallengeHome = () => {
+            document.getElementById("challengeGridView").style.display = "none";
+            document.getElementById("challengeHomeView").style.display = "block";
+        };
+
+        function renderChallengeGrid() {
+            const container = document.getElementById("challengeGridContainer");
+            container.innerHTML = "";
+            let total = 0;
+
+            for (let i = 1; i <= 365; i++) {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "challenge-day-btn";
+                btn.textContent = String(i);
+
+                if (challengePaidDays.includes(i)) {
+                    btn.classList.add("paid");
+                    btn.disabled = true;
+                    total += i;
+                } else {
+                    btn.addEventListener("click", () => {
+                        challengeSelectedDay = i;
+                        document.getElementById("challengeModalTitle").textContent = "Day " + i;
+                        document.getElementById("challengeModalAmount").textContent = "₹" + i;
+                        document.getElementById("challengePayLink").href =
+                            "upi://pay?pa=" + encodeURIComponent(CHALLENGE_UPI_ID) +
+                            "&pn=" + encodeURIComponent(CHALLENGE_NAME) +
+                            "&am=" + i + "&cu=INR";
+                        document.getElementById("challengePayModal").style.display = "flex";
+                    });
+                }
+                container.appendChild(btn);
+            }
+            document.getElementById("challengeStatsText").textContent =
+                "Saved: ₹" + total.toLocaleString("en-IN") + " | Completed: " + challengePaidDays.length + " / 365";
+            updateDashboardStats();
+        }
+
+        document.getElementById("challengePayLink").addEventListener("click", () => {
+            if (challengeSelectedDay !== null && !challengePaidDays.includes(challengeSelectedDay)) {
+                challengePaidDays.push(challengeSelectedDay);
+                try {
+                    localStorage.setItem(getChallengeKey(), JSON.stringify(challengePaidDays));
+                } catch (e) {}
+                closeChallengeModal();
+                renderChallengeGrid();
+            }
+        });
+
+        window.closeChallengeModal = () => {
+            document.getElementById("challengePayModal").style.display = "none";
+        };
+
+        window.toggleAuth = () => {
+            const isLogin = document.getElementById("authTitle").innerText.includes("Login");
+            document.getElementById("authTitle").innerText = isLogin ? "📝 Register" : "🔐 Syed Login";
+            document.getElementById("authBtn").innerText = isLogin ? "Register Now" : "Login";
+            document.getElementById("toggleText").innerText = isLogin ? "Already have an account? Login here" : "New User? Register here";
+            document.getElementById("regFields").style.display = isLogin ? "block" : "none";
+            setAuthStatus("");
+        };
+
+        window.handleAuth = async () => {
+            const name = document.getElementById("regName").value.trim();
+            const m = document.getElementById("mobile").value.trim();
+            const p = document.getElementById("password").value;
+            const isRegister = document.getElementById("authBtn").innerText.includes("Register");
+
+            if (!m || !p) return setAuthStatus("Mobile number aur password daalein.", true);
+
+            const email = m + "@app.com";
+            const localUsers = getLocalUsers();
+
+            try {
+                if (isRegister) {
+                    try {
+                        const cred = await createUserWithEmailAndPassword(auth, email, p);
+                        localUsers[m] = { name: name || m, password: p };
+                        saveLocalUsers(localUsers);
+                        setAuthStatus("Registration successful!");
+                        enterApp(cred.user.uid, name || m);
+                    } catch (fbErr) {
+                        localUsers[m] = { name: name || m, password: p };
+                        saveLocalUsers(localUsers);
+                        setAuthStatus("Registered locally!");
+                        enterApp("local_" + m, name || m);
+                    }
+                } else {
+                    try {
+                        const cred = await signInWithEmailAndPassword(auth, email, p);
+                        enterApp(cred.user.uid, localUsers[m]?.name || m);
+                    } catch (fbErr) {
+                        if (localUsers[m] && localUsers[m].password === p) {
+                            enterApp("local_" + m, localUsers[m].name || m);
+                        } else {
+                            setAuthStatus("Invalid mobile number or password.", true);
+                        }
+                    }
+                }
+            } catch (e) {
+                setAuthStatus(e.message, true);
+            }
+        };
+
+        window.logOut = async () => {
+            try { sessionStorage.removeItem("syedActiveUser365"); } catch (e) {}
+            try { await signOut(auth); } catch (e) {}
+            location.reload();
+        };
+
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                const localUsers = getLocalUsers();
+                const phone = (user.email || "").split("@")[0];
+                enterApp(user.uid, localUsers[phone]?.name || phone || user.uid);
+            }
+        });
+
+        try {
+            const savedSession = JSON.parse(sessionStorage.getItem("syedActiveUser365"));
+            if (savedSession && savedSession.uid) {
+                enterApp(savedSession.uid, savedSession.label);
+            }
+        } catch (e) {}
+
+        window.showSec = (id, el) => {
+            document.querySelectorAll(".page-section").forEach(s => s.classList.remove("show"));
+            document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("nav-active"));
+            document.getElementById(id).classList.add("show");
+            if (el) el.classList.add("nav-active");
+            if (id === "challengeSec") backToChallengeHome();
+            if (id === "homeSec") updateDashboardStats();
+        };
+    </script>
+</body>
+</html>
+
