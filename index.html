@@ -338,7 +338,7 @@
         </div>
     </div>
 
-    <!-- Login / Register (Purana wala jaisa) -->
+    <!-- Login / Register -->
     <div id="authWrapper">
         <div class="auth-card">
             <h2 id="authTitle">🔐 Syed Login</h2>
@@ -416,7 +416,15 @@
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-        import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+        import {
+            getAuth,
+            signInWithEmailAndPassword,
+            createUserWithEmailAndPassword,
+            onAuthStateChanged,
+            signOut,
+            setPersistence,
+            browserLocalPersistence
+        } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
         import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
         const firebaseConfig = {
@@ -427,6 +435,7 @@
         };
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
+        setPersistence(auth, browserLocalPersistence).catch(() => {});
         const db = getFirestore(app);
 
         const DEFAULT_UPI_ID = "8637831146@ybl";
@@ -585,7 +594,7 @@
         async function enterApp(userId, label, fromFirebase = false) {
             currentUserId = userId;
             isFirebaseUser = fromFirebase;
-            try { sessionStorage.setItem("syedActiveUser365", JSON.stringify({ uid: userId, label, fromFirebase })); } catch (e) {}
+            try { localStorage.setItem("syedActiveUser365", JSON.stringify({ uid: userId, label, fromFirebase })); } catch (e) {}
             document.getElementById("authWrapper").style.display = "none";
             document.getElementById("appSystem").style.display = "block";
             document.getElementById("profileMeta").textContent = "User: " + label;
@@ -823,7 +832,7 @@
         };
 
         window.logOut = async () => {
-            try { sessionStorage.removeItem("syedActiveUser365"); } catch (e) {}
+            try { localStorage.removeItem("syedActiveUser365"); } catch (e) {}
             try { await signOut(auth); } catch (e) {}
             location.reload();
         };
@@ -837,7 +846,7 @@
         });
 
         try {
-            const savedSession = JSON.parse(sessionStorage.getItem("syedActiveUser365"));
+            const savedSession = JSON.parse(localStorage.getItem("syedActiveUser365"));
             if (savedSession && savedSession.uid) {
                 await enterApp(savedSession.uid, savedSession.label, !!savedSession.fromFirebase);
             }
