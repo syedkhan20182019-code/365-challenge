@@ -252,24 +252,6 @@
             font-size: 16px;
         }
         .auth-status { margin-top: 10px; font-size: 13px; min-height: 18px; font-weight: 600; }
-
-        /* PWA Install Button */
-        #pwaInstallBtn {
-            display: none;
-            position: fixed;
-            bottom: 18px;
-            right: 18px;
-            z-index: 2500;
-            background: #1e293b;
-            color: #fbbf24;
-            border: 2px solid #fbbf24;
-            padding: 12px 18px;
-            border-radius: 999px;
-            font-weight: 700;
-            font-size: 14px;
-            cursor: pointer;
-            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
-        }
     </style>
 </head>
 <body>
@@ -381,6 +363,9 @@
                 </button>
                 <div id="profileMenu" class="profile-menu">
                     <div id="profileMeta" class="profile-info">User</div>
+                    <button type="button" class="menu-item" id="profileInstallBtn" onclick="installWebApp()">
+                        <i class="fas fa-download"></i> <span id="profileInstallLabel">Install App</span>
+                    </button>
                     <button type="button" class="menu-item" onclick="togglePayMode()">
                         <i class="fas fa-exchange-alt"></i> <span id="modeLabelBtn">Mode: UPI</span>
                     </button>
@@ -428,11 +413,6 @@
             </div>
         </div>
     </div>
-
-    <!-- Floating PWA Install Button -->
-    <button id="pwaInstallBtn" type="button">
-        <i class="fas fa-download"></i> Install App
-    </button>
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
@@ -864,34 +844,55 @@
         } catch (e) {}
     </script>
 
-    <!-- PWA Install Prompt & Service Worker -->
+    <!-- PWA Install Prompt & Service Worker (Profile Menu Integrated) -->
     <script>
         let deferredPrompt = null;
-        const installBtn = document.getElementById("pwaInstallBtn");
+
+        function refreshInstallButtonState() {
+            const label = document.getElementById("profileInstallLabel");
+            if (!label) return;
+            const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+            if (isStandalone) {
+                label.textContent = "App Installed";
+            } else if (deferredPrompt) {
+                label.textContent = "Install App";
+            } else {
+                label.textContent = "Install / Add to Home";
+            }
+        }
 
         window.addEventListener("beforeinstallprompt", (e) => {
             e.preventDefault();
             deferredPrompt = e;
-            if (installBtn) installBtn.style.display = "block";
+            refreshInstallButtonState();
         });
 
-        if (installBtn) {
-            installBtn.addEventListener("click", async () => {
-                if (!deferredPrompt) return;
-                deferredPrompt.prompt();
-                await deferredPrompt.userChoice;
-                deferredPrompt = null;
-                installBtn.style.display = "none";
-            });
-        }
+        window.installWebApp = async () => {
+            document.getElementById("profileMenu")?.classList.remove("open");
+            const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+            if (isStandalone) {
+                alert("Yeh app pehle se install hai.");
+                return;
+            }
+            if (!deferredPrompt) {
+                alert("Automatic prompt abhi ready nahi hai. Browser menu (⋮) se 'Install app' ya 'Add to Home screen' dabayein.");
+                return;
+            }
+            deferredPrompt.prompt();
+            await deferredPrompt.userChoice;
+            deferredPrompt = null;
+            refreshInstallButtonState();
+        };
 
         window.addEventListener("appinstalled", () => {
-            if (installBtn) installBtn.style.display = "none";
+            deferredPrompt = null;
+            refreshInstallButtonState();
         });
 
         if ("serviceWorker" in navigator) {
             window.addEventListener("load", () => {
                 navigator.serviceWorker.register("./sw.js").catch(() => {});
+                refreshInstallButtonState();
             });
         }
     </script>
